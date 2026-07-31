@@ -1,30 +1,387 @@
 <!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="./style.css">
-        <titles></titles>
-    </head>
-    <body>
-        
-        <div class="loader">s</div>
-<main >
-    <div class="com-and-in-com">
-        <div id="com-div"></div>
-         <div id="in-com-div"></div>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Lumen — a super modern to-do list for focused work." />
+    <meta name="theme-color" content="#0a0a0f" />
+    <title>Lumen · Tasks</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <link
+        rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c3aed'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E"
+    />
+</head>
+<body>
+    <!-- Aurora background -->
+    <div class="aurora" aria-hidden="true">
+        <div class="aurora__layer aurora__layer--1"></div>
+        <div class="aurora__layer aurora__layer--2"></div>
+        <div class="aurora__layer aurora__layer--3"></div>
+        <div class="aurora__noise"></div>
     </div>
-    <div id="input-div">
-            <input type="text" id="input"> 
-            <button id="inputBtn">Add a task </button>
-            <div id="tasks-div"></div>
+
+    <!-- Grid overlay -->
+    <div class="grid-overlay" aria-hidden="true"></div>
+
+    <div class="app">
+        <!-- ============== TOP NAV ============== -->
+        <nav class="topnav">
+            <div class="brand">
+                <div class="brand__mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12l5 5L20 7" />
+                    </svg>
+                </div>
+                <div class="brand__text">
+                    <span class="brand__name">Lumen</span>
+                    <span class="brand__dot"></span>
+                </div>
+                <span class="brand__badge">v2.0</span>
+            </div>
+
+            <div class="topnav__center">
+                <button class="cmd" id="cmdBtn" type="button" aria-label="Open command palette">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m20 20-3.5-3.5" />
+                    </svg>
+                    <span>Search or jump to…</span>
+                    <kbd>⌘K</kbd>
+                </button>
+            </div>
+
+            <div class="topnav__actions">
+                <button class="chip-mini" id="focusBtn" type="button" title="Focus mode (F)">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span>Focus</span>
+                </button>
+                <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme (T)">
+                    <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                    </svg>
+                    <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                </button>
+            </div>
+        </nav>
+
+        <!-- ============== HERO ============== -->
+        <header class="hero">
+            <div class="hero__meta">
+                <span class="hero__chip" id="todayChip">
+                    <span class="hero__chip-dot"></span>
+                    <span id="todayLabel">Today</span>
+                </span>
+                <span class="hero__greeting" id="greetingLabel">Good evening</span>
+            </div>
+            <h1 class="hero__title">
+                <span>You have </span>
+                <span class="hero__count" id="heroCount">0</span>
+                <span> tasks</span>
+                <span class="hero__title-soft">on your plate</span>
+            </h1>
+            <p class="hero__sub" id="heroSub">Start by adding what matters most.</p>
+        </header>
+
+        <!-- ============== BENTO DASHBOARD ============== -->
+        <section class="bento" aria-label="Task summary">
+            <div class="bento__card bento__card--ring">
+                <div class="bento__head">
+                    <span class="bento__label">Completion</span>
+                    <span class="bento__badge" id="statPercent">0%</span>
+                </div>
+                <div class="ring" id="ring" style="--p:0">
+                    <svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#a78bfa" />
+                                <stop offset="50%" stop-color="#22d3ee" />
+                                <stop offset="100%" stop-color="#34d399" />
+                            </linearGradient>
+                        </defs>
+                        <circle class="ring__track" cx="60" cy="60" r="50" />
+                        <circle class="ring__fill" cx="60" cy="60" r="50" />
+                    </svg>
+                    <div class="ring__center">
+                        <span class="ring__num" id="ringNum">0</span>
+                        <span class="ring__total">/ <span id="ringTotal">0</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bento__card bento__card--stat">
+                <div class="bento__head">
+                    <span class="bento__label">Total</span>
+                    <span class="bento__icon">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M3 6h18M3 18h18" /></svg>
+                    </span>
+                </div>
+                <span class="bento__big" id="statTotal">0</span>
+                <span class="bento__sub">all time</span>
+            </div>
+
+            <div class="bento__card bento__card--stat bento__card--done">
+                <div class="bento__head">
+                    <span class="bento__label">Done</span>
+                    <span class="bento__icon">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                    </span>
+                </div>
+                <span class="bento__big" id="statCompleted">0</span>
+                <span class="bento__sub">completed</span>
+            </div>
+
+            <div class="bento__card bento__card--stat bento__card--left">
+                <div class="bento__head">
+                    <span class="bento__label">Left</span>
+                    <span class="bento__icon">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                    </span>
+                </div>
+                <span class="bento__big" id="statRemaining">0</span>
+                <span class="bento__sub">to finish</span>
+            </div>
+
+            <div class="bento__card bento__card--stat bento__card--streak">
+                <div class="bento__head">
+                    <span class="bento__label">Streak</span>
+                    <span class="bento__icon">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg>
+                    </span>
+                </div>
+                <span class="bento__big" id="statStreak">0</span>
+                <span class="bento__sub">day streak</span>
+            </div>
+        </section>
+
+        <!-- ============== FOCUS TIMER (collapsible) ============== -->
+        <section class="focus" id="focusPanel" hidden>
+            <div class="focus__inner">
+                <div class="focus__ring">
+                    <svg viewBox="0 0 100 100" width="120" height="120" aria-hidden="true">
+                        <circle class="focus__track" cx="50" cy="50" r="44" />
+                        <circle class="focus__fill" cx="50" cy="50" r="44" id="focusRingFill" />
+                    </svg>
+                    <div class="focus__time" id="focusTime">25:00</div>
+                </div>
+                <div class="focus__body">
+                    <h3>Focus session</h3>
+                    <p>Pomodoro timer to help you ship one thing at a time.</p>
+                    <div class="focus__controls">
+                        <button class="btn btn--primary" id="focusStart" type="button">Start</button>
+                        <button class="btn btn--ghost" id="focusReset" type="button">Reset</button>
+                        <select id="focusLength" class="select select--inline" aria-label="Focus length">
+                            <option value="15">15 min</option>
+                            <option value="25" selected>25 min</option>
+                            <option value="45">45 min</option>
+                            <option value="60">60 min</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="icon-btn icon-btn--close" id="focusClose" type="button" aria-label="Close focus">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ============== COMPOSER ============== -->
+        <section class="composer" aria-label="Add a new task">
+            <form id="taskForm" class="composer__form" autocomplete="off">
+                <div class="composer__main">
+                    <span class="composer__plus" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg>
+                    </span>
+                    <input
+                        type="text"
+                        id="taskInput"
+                        class="composer__input"
+                        placeholder="Add a task, then press Enter…"
+                        maxlength="160"
+                        aria-label="New task title"
+                    />
+                    <button type="button" class="composer__details" id="composerToggle" aria-expanded="false" aria-controls="composerExtras">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg>
+                        <span>Details</span>
+                    </button>
+                    <button type="submit" class="btn btn--primary btn--add" id="addTaskBtn">
+                        <span>Add</span>
+                        <kbd>↵</kbd>
+                    </button>
+                </div>
+
+                <div class="composer__extras" id="composerExtras" hidden>
+                    <div class="field">
+                        <label for="taskDescription" class="field__label">Description</label>
+                        <input type="text" id="taskDescription" class="field__input" placeholder="Optional notes…" maxlength="240" />
+                    </div>
+                    <div class="field">
+                        <label for="taskDueDate" class="field__label">Due date</label>
+                        <input type="date" id="taskDueDate" class="field__input" />
+                    </div>
+                    <div class="field">
+                        <label for="taskPriority" class="field__label">Priority</label>
+                        <div class="seg" id="prioritySeg" role="radiogroup" aria-label="Priority">
+                            <button type="button" class="seg__btn" data-value="high" role="radio" aria-checked="false">
+                                <span class="seg__dot seg__dot--high"></span>High
+                            </button>
+                            <button type="button" class="seg__btn is-active" data-value="medium" role="radio" aria-checked="true">
+                                <span class="seg__dot seg__dot--medium"></span>Med
+                            </button>
+                            <button type="button" class="seg__btn" data-value="low" role="radio" aria-checked="false">
+                                <span class="seg__dot seg__dot--low"></span>Low
+                            </button>
+                        </div>
+                        <input type="hidden" id="taskPriority" value="medium" />
+                    </div>
+                    <div class="field">
+                        <label for="taskCategory" class="field__label">Category</label>
+                        <input type="text" id="taskCategory" class="field__input" placeholder="e.g. Work" maxlength="24" list="categoryList" />
+                        <datalist id="categoryList"></datalist>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- ============== TOOLBAR ============== -->
+        <section class="toolbar" aria-label="Search and filter">
+            <div class="search">
+                <svg class="search__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+                </svg>
+                <input type="search" id="searchInput" class="search__input" placeholder="Search tasks…" aria-label="Search tasks" />
+            </div>
+
+            <div class="toolbar__filters" role="tablist" aria-label="Filter tasks">
+                <button class="chip is-active" data-filter="all" type="button" role="tab" aria-selected="true">All</button>
+                <button class="chip" data-filter="incomplete" type="button" role="tab" aria-selected="false">Active</button>
+                <button class="chip" data-filter="completed" type="button" role="tab" aria-selected="false">Done</button>
+                <button class="chip" data-filter="high" type="button" role="tab" aria-selected="false">High</button>
+                <button class="chip" data-filter="medium" type="button" role="tab" aria-selected="false">Med</button>
+                <button class="chip" data-filter="low" type="button" role="tab" aria-selected="false">Low</button>
+            </div>
+
+            <div class="toolbar__sort">
+                <select id="sortSelect" class="select" aria-label="Sort tasks">
+                    <option value="created-desc">Newest</option>
+                    <option value="created-asc">Oldest</option>
+                    <option value="due-asc">Due ↑</option>
+                    <option value="due-desc">Due ↓</option>
+                    <option value="alpha-asc">A → Z</option>
+                    <option value="priority">Priority</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- ============== TASK LIST ============== -->
+        <section class="tasks" aria-label="Your tasks">
+            <ul class="tasks__list" id="taskList" role="list"></ul>
+
+            <div class="empty" id="emptyState" hidden>
+                <div class="empty__art" aria-hidden="true">
+                    <svg viewBox="0 0 200 200" width="160" height="160" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <defs>
+                            <linearGradient id="emptyG" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stop-color="#a78bfa" />
+                                <stop offset="1" stop-color="#22d3ee" />
+                            </linearGradient>
+                        </defs>
+                        <circle cx="100" cy="100" r="80" stroke="url(#emptyG)" stroke-opacity="0.3" />
+                        <circle cx="100" cy="100" r="60" stroke="url(#emptyG)" stroke-opacity="0.5" />
+                        <rect x="55" y="55" width="90" height="100" rx="14" stroke="url(#emptyG)" />
+                        <path d="M55 78h90" stroke="url(#emptyG)" />
+                        <path d="M75 100h50M75 118h35" stroke="url(#emptyG)" stroke-opacity="0.7" />
+                        <circle cx="155" cy="55" r="20" fill="url(#emptyG)" fill-opacity="0.15" stroke="url(#emptyG)" />
+                        <path d="M148 55l5 5 10-10" stroke="url(#emptyG)" stroke-width="2.5" />
+                    </svg>
+                </div>
+                <h2 class="empty__title" id="emptyTitle">All clear</h2>
+                <p class="empty__text" id="emptyText">Add your first task to get started.</p>
+            </div>
+        </section>
+
+        <!-- ============== BULK ACTIONS ============== -->
+        <section class="bulk" id="bulkActions" hidden>
+            <span class="bulk__hint" id="bulkHint">0 tasks</span>
+            <div class="bulk__buttons">
+                <button class="btn btn--ghost" id="markAllBtn" type="button">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                    Mark all done
+                </button>
+                <button class="btn btn--ghost btn--danger" id="clearCompletedBtn" type="button">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
+                    Clear done
+                </button>
+            </div>
+        </section>
+
+        <footer class="foot">
+            <span>Press <kbd>⌘K</kbd> for commands · <kbd>N</kbd> new · <kbd>/</kbd> search · <kbd>T</kbd> theme · <kbd>F</kbd> focus</span>
+        </footer>
     </div>
-</main>
 
+    <!-- ============== COMMAND PALETTE ============== -->
+    <div class="palette" id="palette" hidden>
+        <div class="palette__backdrop" data-palette-close></div>
+        <div class="palette__panel" role="dialog" aria-modal="true" aria-label="Command palette">
+            <div class="palette__input-wrap">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+                </svg>
+                <input type="text" id="paletteInput" class="palette__input" placeholder="Type a command or search…" autocomplete="off" />
+                <kbd>esc</kbd>
+            </div>
+            <div class="palette__list" id="paletteList"></div>
+        </div>
+    </div>
 
-<script src="./main.js"></script>
+    <!-- ============== TOASTS ============== -->
+    <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- ============== TEMPLATES ============== -->
+    <template id="taskItemTemplate">
+        <li class="task" draggable="true">
+            <button type="button" class="task__check" data-action="toggle" aria-label="Toggle complete">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5" />
+                </svg>
+            </button>
+
+            <div class="task__body">
+                <div class="task__top">
+                    <span class="task__title" data-field="title"></span>
+                    <span class="task__priority" data-field="priority"></span>
+                </div>
+                <p class="task__description" data-field="description" hidden></p>
+                <div class="task__meta" data-field="meta"></div>
+            </div>
+
+            <div class="task__actions">
+                <button type="button" class="task__action" data-action="edit" aria-label="Edit">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                </button>
+                <button type="button" class="task__action task__action--danger" data-action="delete" aria-label="Delete">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                    </svg>
+                </button>
+            </div>
+        </li>
+    </template>
+
+    <script src="./main.js" defer></script>
 </body>
 </html>
-
-
-
